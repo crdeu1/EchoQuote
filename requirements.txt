@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+OpenAI
+python-dotenv
+
+# Real-time transcription dependencies
+websockets
+pyaudio
+python-dotenv
+
+
+#react dependencies
+lucide-react
+tailwindcss@3
+postcss
+autoprefixer

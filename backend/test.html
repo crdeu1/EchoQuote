@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+</head>
+<body>
+    <h1>Transcription WebSocket Test</h1>
+    <button onclick="connect()">Connect to WebSocket</button>
+    <button onclick="disconnect()">Disconnect</button>
+    <br><br>
+    <div id="status" style="font-weight: bold;">Not connected</div>
+    <br>
+    <div id="messages" style="border: 1px solid #ccc; padding: 10px; min-height: 200px;"></div>
+
+    <script>
+        let ws = null;
+
+        function connect() {
+            document.getElementById('status').innerText = 'Connecting...';
+            document.getElementById('status').style.color = 'orange';
+            
+            ws = new WebSocket('ws://localhost:8000/ws/transcribe/');
+            
+            ws.onopen = () => {
+                document.getElementById('status').innerText = '✅ Connected!';
+                document.getElementById('status').style.color = 'green';
+                console.log('✅ WebSocket connected');
+            };
+            
+            ws.onmessage = (event) => {
+                const msg = JSON.parse(event.data);
+                console.log('📨 Received:', msg);
+                
+                const div = document.getElementById('messages');
+                const p = document.createElement('p');
+                p.innerHTML = `<strong>${msg.type}</strong>`;
+                
+                if (msg.type === 'conversation.item.input_audio_transcription.completed') {
+                    p.innerHTML += `<br>📝 <span style="color: blue;">${msg.transcript}</span>`;
+                }
+                
+                div.appendChild(p);
+            };
+            
+            ws.onerror = (error) => {
+                console.error('❌ WebSocket Error:', error);
+                document.getElementById('status').innerText = '❌ Error!';
+                document.getElementById('status').style.color = 'red';
+            };
+            
+            ws.onclose = () => {
+                document.getElementById('status').innerText = 'Disconnected';
+                document.getElementById('status').style.color = 'gray';
+                console.log('🔌 WebSocket closed');
+            };
+        }
+
+        function disconnect() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+        }
+    </script>
+</body>
+</html>
